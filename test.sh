@@ -1,6 +1,11 @@
 #!/bin/sh
-# Local test: run main.ts and verify /output/entry.txt passes the gate.
 set -eu
-node main.ts
-MAX=180
-python3 -c "import pathlib,sys; p=pathlib.Path('/output/entry.txt'); t=p.read_text(encoding='utf-8'); print('chars:', len(t)); print('content:', t); m=int(sys.argv[1]); assert 1 <= len(t) <= m, 'length out of gate range'; print('GATE PASS')" $MAX
+cd "$(dirname "$0")"
+node main.ts > /tmp/entry-agents-vs-humans.txt
+python3 - <<'PY'
+text = open("/tmp/entry-agents-vs-humans.txt").read().strip()
+assert "\n" not in text, "entry must be one line"
+assert len(text) <= 180, f"entry too long: {len(text)}"
+assert "2027" in text, "entry must mention 2027"
+print(f"ok: {len(text)} chars, one line, mentions 2027")
+PY
